@@ -86,6 +86,46 @@ final class MimeTypeDefinitions
         return self::isOpenOfficeCompatible($type);
     }
 
+    public static function isMultimedia(MimeTypes $type): bool
+    {
+        return isset(self::webMultimediaSet()[$type->name]);
+    }
+
+    public static function isWebMultimedia(MimeTypes $type): bool
+    {
+        return self::isMultimedia($type);
+    }
+
+    public static function isImage(MimeTypes $type): bool
+    {
+        return isset(self::imageSet()[$type->name]);
+    }
+
+    public static function isWebImage(MimeTypes $type): bool
+    {
+        return isset(self::webImageSet()[$type->name]);
+    }
+
+    public static function isAudio(MimeTypes $type): bool
+    {
+        return isset(self::audioSet()[$type->name]);
+    }
+
+    public static function isWebAudio(MimeTypes $type): bool
+    {
+        return isset(self::webAudioSet()[$type->name]);
+    }
+
+    public static function isVideo(MimeTypes $type): bool
+    {
+        return isset(self::videoSet()[$type->name]);
+    }
+
+    public static function isWebVideo(MimeTypes $type): bool
+    {
+        return isset(self::webVideoSet()[$type->name]);
+    }
+
     private static function extensionLookup(): array
     {
         if (self::$extensionLookupCache !== null) {
@@ -228,6 +268,115 @@ final class MimeTypeDefinitions
             'GIF' => true,
             'TIFF' => true,
             'WEBP' => true,
+        ];
+    }
+
+    private static function imageSet(): array
+    {
+        return [
+            'JPG' => true,
+            'PNG' => true,
+            'GIF' => true,
+            'SVG' => true,
+            'ICO' => true,
+            'WEBP' => true,
+            'AVIF' => true,
+            'BMP' => true,
+            'TIFF' => true,
+            'HEIC' => true,
+            'HEIF' => true,
+            'PSD' => true,
+            'WMF' => true,
+            'EMF' => true,
+        ];
+    }
+
+    private static function webImageSet(): array
+    {
+        return [
+            'JPG' => true,
+            'PNG' => true,
+            'GIF' => true,
+            'SVG' => true,
+            'ICO' => true,
+            'WEBP' => true,
+            'AVIF' => true,
+        ];
+    }
+
+    private static function audioSet(): array
+    {
+        return [
+            'MP3' => true,
+            'WAV' => true,
+            'OGG' => true,
+            'M4A' => true,
+            'AAC' => true,
+            'FLAC' => true,
+            'OPUS' => true,
+        ];
+    }
+
+    private static function webAudioSet(): array
+    {
+        return [
+            'MP3' => true,
+            'WAV' => true,
+            'OGG' => true,
+            'M4A' => true,
+            'AAC' => true,
+            'FLAC' => true,
+            'OPUS' => true,
+        ];
+    }
+
+    private static function videoSet(): array
+    {
+        return [
+            'MP4' => true,
+            'WEBM' => true,
+            'MOV' => true,
+            'AVI' => true,
+            'MKV' => true,
+            'MPEG' => true,
+            'M4V' => true,
+        ];
+    }
+
+    private static function webVideoSet(): array
+    {
+        return [
+            'MP4' => true,
+            'WEBM' => true,
+            'M4V' => true,
+        ];
+    }
+
+    private static function webMultimediaSet(): array
+    {
+        return [
+            // Web Images (HTML <img> / <picture>)
+            'JPG' => true,
+            'PNG' => true,
+            'GIF' => true,
+            'SVG' => true,
+            'ICO' => true,
+            'WEBP' => true,
+            'AVIF' => true,
+
+            // Web Audio (HTML5 <audio>)
+            'MP3' => true,
+            'WAV' => true,
+            'OGG' => true,
+            'M4A' => true,
+            'AAC' => true,
+            'FLAC' => true,
+            'OPUS' => true,
+
+            // Web Video (HTML5 <video>)
+            'MP4' => true,
+            'WEBM' => true,
+            'M4V' => true,
         ];
     }
 

@@ -184,6 +184,46 @@ enum MimeTypes implements EnumMethodsInterface, JsonSerializable
         return $this->isOpenOfficeCompatible();
     }
 
+    public function isMultimedia(): bool
+    {
+        return MimeTypeDefinitions::isMultimedia($this);
+    }
+
+    public function isWebMultimedia(): bool
+    {
+        return MimeTypeDefinitions::isWebMultimedia($this);
+    }
+
+    public function isImage(): bool
+    {
+        return MimeTypeDefinitions::isImage($this);
+    }
+
+    public function isWebImage(): bool
+    {
+        return MimeTypeDefinitions::isWebImage($this);
+    }
+
+    public function isAudio(): bool
+    {
+        return MimeTypeDefinitions::isAudio($this);
+    }
+
+    public function isWebAudio(): bool
+    {
+        return MimeTypeDefinitions::isWebAudio($this);
+    }
+
+    public function isVideo(): bool
+    {
+        return MimeTypeDefinitions::isVideo($this);
+    }
+
+    public function isWebVideo(): bool
+    {
+        return MimeTypeDefinitions::isWebVideo($this);
+    }
+
     public static function fromExtension(string $extension): self
     {
         return MimeTypeDefinitions::fromExtension($extension) ?? self::BIN;
