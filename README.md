@@ -36,6 +36,23 @@ composer require xvii/satelles-utilis-proelio
 
 Below are minimal examples for the main components currently present in `src/`.
 
+### File utilities
+
+```php
+use Tabula17\Satelles\Utilis\File\FileUtilis;
+use Tabula17\Satelles\Utilis\File\FileStreams;
+
+foreach (FileUtilis::iterate_recursive('/data/*', extension: 'txt', minSize: 1) as $path) {
+    // Process each matching path without collecting all results.
+}
+$first = FileUtilis::find_recursive('/data/*', '*/report.txt');
+$exists = FileUtilis::exists_recursive('/data/*', '*/report.txt');
+FileStreams::copy('/data/input', '/data/output');
+FileStreams::writeAtomic('/data/result', FileStreams::readChunks('/data/input'));
+```
+
+`iterate_recursive` accepts inclusive size and modification-time bounds in bytes and Unix seconds. It does not descend into hidden directories or directory symlinks, and treats failed `glob` calls as empty results. `find_recursive` and `exists_recursive` match the full path using `fnmatch`. `FileStreams::writeChunks` writes iterable string chunks; failed non-atomic writes or copies may leave partial files. Atomic replacement depends on filesystem rename semantics and does not preserve metadata or guarantee crash durability. These utilities do not automatically use Swoole; benchmark any concurrent implementation for the target filesystem.
+
 ### Cache: RedisStorage
 
 `Tabula17\Satelles\Utilis\Cache\RedisStorage` implements a simple key/value cache on Redis and uses `Tabula17\Satelles\Utilis\Config\RedisConfig` for connection options.
