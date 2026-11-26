@@ -10,6 +10,9 @@ use SimpleXMLElement;
  */
 class ArrayUtilities
 {
+    private function __construct()
+    {
+    }
 
     /**
      * Set a value in an array using a dot-separated path.

@@ -1,6 +1,10 @@
 <?php
 
 namespace Tabula17\Satelles\Utilis\File;
+
+use FilesystemIterator;
+use Tabula17\Satelles\Utilis\Exception\InvalidArgumentException;
+
 /** Utilidades para recorrer y buscar archivos. */
 class FileUtilis
 {
@@ -8,6 +12,7 @@ class FileUtilis
     private function __construct()
     {
     }
+
     /** Devuelve todas las coincidencias, conservando el orden de glob en cada directorio. */
     public static function glob_recursive($pattern, $flags = 0): false|array
     {
@@ -36,14 +41,15 @@ class FileUtilis
      * @return \Generator<string>
      */
     public static function iterate_recursive(
-        string $pattern,
-        int $flags = 0,
+        string  $pattern,
+        int     $flags = 0,
         ?string $extension = null,
-        ?int $minSize = null,
-        ?int $maxSize = null,
-        ?int $modifiedSince = null,
-        ?int $modifiedUntil = null
-    ): \Generator {
+        ?int    $minSize = null,
+        ?int    $maxSize = null,
+        ?int    $modifiedSince = null,
+        ?int    $modifiedUntil = null
+    ): \Generator
+    {
         if (($minSize !== null && $minSize < 0) || ($maxSize !== null && $maxSize < 0)
             || ($minSize !== null && $maxSize !== null && $minSize > $maxSize)
             || ($modifiedSince !== null && $modifiedUntil !== null && $modifiedSince > $modifiedUntil)) {
@@ -68,10 +74,10 @@ class FileUtilis
                 }
                 yield $file;
             }
-            $children = glob(dirname($current).'/*', GLOB_ONLYDIR | GLOB_NOSORT) ?: [];
+            $children = glob(dirname($current) . '/*', GLOB_ONLYDIR | GLOB_NOSORT) ?: [];
             foreach (array_reverse($children) as $dir) {
                 if (!is_link($dir)) {
-                    $patterns[] = $dir.'/'.basename($current);
+                    $patterns[] = $dir . '/' . basename($current);
                 }
             }
         }
@@ -96,5 +102,21 @@ class FileUtilis
     public static function exists_recursive(string $path, string $pattern): bool
     {
         return self::find_recursive($path, $pattern) !== null;
+    }
+
+    /**
+     * Comprueba si un directorio está vacío
+     * @param string $dir
+     * @return bool
+     * @throws InvalidArgumentException
+     */
+    public static function is_empty(string $dir): bool
+    {
+        if (!is_dir($dir) || !is_readable($dir)) {
+            throw new InvalidArgumentException("La ruta no es un directorio válido o legible.");
+        }
+
+        $iterator = new FilesystemIterator($dir, FilesystemIterator::SKIP_DOTS);
+        return !$iterator->valid();
     }
 }
