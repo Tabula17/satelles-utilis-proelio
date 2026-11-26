@@ -47,11 +47,12 @@ foreach (FileUtilis::iterate_recursive('/data/*', extension: 'txt', minSize: 1) 
 }
 $first = FileUtilis::find_recursive('/data/*', '*/report.txt');
 $exists = FileUtilis::exists_recursive('/data/*', '*/report.txt');
+$removed = FileUtilis::empty_dir('/data/cache'); // removes contents, keeps /data/cache
 FileStreams::copy('/data/input', '/data/output');
 FileStreams::writeAtomic('/data/result', FileStreams::readChunks('/data/input'));
 ```
 
-`iterate_recursive` accepts inclusive size and modification-time bounds in bytes and Unix seconds. It does not descend into hidden directories or directory symlinks, and treats failed `glob` calls as empty results. `find_recursive` and `exists_recursive` match the full path using `fnmatch`. `FileStreams::writeChunks` writes iterable string chunks; failed non-atomic writes or copies may leave partial files. Atomic replacement depends on filesystem rename semantics and does not preserve metadata or guarantee crash durability. These utilities do not automatically use Swoole; benchmark any concurrent implementation for the target filesystem.
+`iterate_recursive` accepts inclusive size and modification-time bounds in bytes and Unix seconds. It does not descend into hidden directories or directory symlinks, and treats failed `glob` calls as empty results. `find_recursive` and `exists_recursive` match the full path using `fnmatch`. `empty_dir` lazily removes every entry (including hidden ones) and returns how many files, symlinks and directories were deleted; it keeps the root directory and never follows symlinks, so cycles and directories outside the root are left untouched. A failed deletion may leave the directory partially emptied. `FileStreams::writeChunks` writes iterable string chunks; failed non-atomic writes or copies may leave partial files. Atomic replacement depends on filesystem rename semantics and does not preserve metadata or guarantee crash durability. These utilities do not automatically use Swoole; benchmark any concurrent implementation for the target filesystem.
 
 ### Cache: RedisStorage
 

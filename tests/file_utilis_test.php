@@ -4,6 +4,7 @@ require __DIR__.'/../vendor/autoload.php';
 
 use Tabula17\Satelles\Utilis\File\FileUtilis;
 use Tabula17\Satelles\Utilis\File\FileStreams;
+use Tabula17\Satelles\Utilis\Exception\InvalidArgumentException as UtilisInvalidArgumentException;
 
 function check(bool $condition, string $message): void
 {
@@ -20,6 +21,22 @@ file_put_contents($root.'/a.txt', 'abc');
 file_put_contents($root.'/child/b.TXT', '12345');
 file_put_contents($root.'/.hidden/c.txt', 'hidden');
 symlink($root, $root.'/child/cycle');
+
+$emptyRoot = sys_get_temp_dir().'/file-utilis-empty-'.bin2hex(random_bytes(8));
+$outside = sys_get_temp_dir().'/file-utilis-outside-'.bin2hex(random_bytes(8));
+mkdir($emptyRoot);
+mkdir($emptyRoot.'/child');
+mkdir($emptyRoot.'/child/deep');
+mkdir($emptyRoot.'/.hidden');
+mkdir($outside);
+file_put_contents($emptyRoot.'/a.txt', 'a');
+file_put_contents($emptyRoot.'/child/b.txt', 'bb');
+file_put_contents($emptyRoot.'/child/deep/c.txt', 'ccc');
+file_put_contents($emptyRoot.'/.hidden/secret', 'dddd');
+file_put_contents($outside.'/keep.txt', 'keep');
+symlink($emptyRoot, $emptyRoot.'/child/cycle');
+symlink($emptyRoot.'/a.txt', $emptyRoot.'/child/link');
+symlink($outside, $emptyRoot.'/outside-link');
 
 try {
     $pattern = $root.'/*';
@@ -57,6 +74,14 @@ try {
     }
     check(file_get_contents($root.'/copy') === 'def', 'El fallo alteró el destino');
     check(glob($root.'/.filestreams-*') === [], 'Temporal sin eliminar');
+    check(FileUtilis::empty_dir($emptyRoot) === 10, 'Conteo de eliminación incorrecto');
+    check(is_dir($emptyRoot) && FileUtilis::is_empty($emptyRoot), 'El directorio no quedó vacío');
+    check(file_exists($outside.'/keep.txt'), 'Se siguió un enlace a otro directorio');
+    try {
+        FileUtilis::empty_dir($emptyRoot.'/no-existe');
+        throw new RuntimeException('No se rechazó una ruta inválida');
+    } catch (UtilisInvalidArgumentException $expected) {
+    }
 } finally {
     if (file_exists($root.'/copy')) {
         unlink($root.'/copy');
@@ -68,6 +93,9 @@ try {
     rmdir($root.'/child');
     rmdir($root.'/.hidden');
     rmdir($root);
+    rmdir($emptyRoot);
+    unlink($outside.'/keep.txt');
+    rmdir($outside);
 }
 
 print "FileUtilis: OK\n";

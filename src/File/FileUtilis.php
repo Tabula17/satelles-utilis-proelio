@@ -3,7 +3,10 @@
 namespace Tabula17\Satelles\Utilis\File;
 
 use FilesystemIterator;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 use Tabula17\Satelles\Utilis\Exception\InvalidArgumentException;
+use Tabula17\Satelles\Utilis\Exception\RuntimeException;
 
 /** Utilidades para recorrer y buscar archivos. */
 class FileUtilis
@@ -118,5 +121,53 @@ class FileUtilis
 
         $iterator = new FilesystemIterator($dir, FilesystemIterator::SKIP_DOTS);
         return !$iterator->valid();
+    }
+
+    /**
+     * Elimina todo el contenido de un directorio, conservando el directorio en sí.
+     * Recorre de forma diferida y en orden hijo-primero para poder borrar los
+     * subdirectorios sin acumular rutas ni usar recursión PHP. Los enlaces
+     * simbólicos se eliminan sin seguirlos, por lo que no se recorren ciclos ni
+     * se toca un directorio ajeno al que se está vaciando.
+     *
+     * Un fallo puede dejar el directorio parcialmente vaciado.
+     *
+     * @return int Número de archivos, enlaces y directorios eliminados.
+     * @throws InvalidArgumentException si la ruta no es un directorio local válido, legible y escribible.
+     * @throws RuntimeException si no se puede recorrer o eliminar alguna entrada.
+     */
+    public static function empty_dir(string $dir): int
+    {
+        if ($dir === '' || str_contains($dir, "\0") || str_contains($dir, '://')
+            || !is_dir($dir) || is_link($dir)) {
+            throw new InvalidArgumentException('La ruta no es un directorio válido.');
+        }
+        if (!is_readable($dir) || !is_writable($dir)) {
+            throw new InvalidArgumentException('El directorio no es legible y escribible.');
+        }
+
+        $removed = 0;
+        try {
+            $iterator = new RecursiveIteratorIterator(
+                new RecursiveDirectoryIterator(
+                    $dir,
+                    FilesystemIterator::SKIP_DOTS | FilesystemIterator::CURRENT_AS_FILEINFO
+                ),
+                RecursiveIteratorIterator::CHILD_FIRST
+            );
+            foreach ($iterator as $entry) {
+                $path = $entry->getPathname();
+                $deleted = ($entry->isDir() && !$entry->isLink())
+                    ? @rmdir($path)
+                    : @unlink($path);
+                if (!$deleted) {
+                    throw new RuntimeException("No se pudo eliminar: $path");
+                }
+                $removed++;
+            }
+        } catch (\RuntimeException $exception) {
+            throw new RuntimeException("No se pudo vaciar el directorio: $dir", 0, $exception);
+        }
+        return $removed;
     }
 }
