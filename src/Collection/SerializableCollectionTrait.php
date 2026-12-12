@@ -14,6 +14,12 @@ trait SerializableCollectionTrait
      */
     protected function serializeValue(mixed $value): mixed
     {
+        // Los enums se serializan de forma nativa (E:...). Convertirlos a
+        // __type/__data rompe la deserialización porque no pueden instanciarse.
+        if ($value instanceof \UnitEnum) {
+            return $value;
+        }
+
         if (is_object($value)) {
             return [
                 '__type' => get_class($value),
