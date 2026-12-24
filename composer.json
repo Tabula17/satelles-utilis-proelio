@@ -20,12 +20,6 @@
       "Tabula17\\Satelles\\Utilis\\": "src/"
     }
   },
-  "repositories": [
-    {
-      "type": "composer",
-      "url": "https://tabula17.repo.repman.io"
-    }
-  ],
   "require": {
     "php": ">=8.4",
       "psr/log": "^3.0"
